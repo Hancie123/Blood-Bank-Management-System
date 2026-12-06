@@ -2,8 +2,13 @@
 			include "config.php";
 			if(!empty($_POST["str"]))
 			{
-				$sql="SELECT * FROM blood_donor WHERE ({$_POST["STYPE"]} LIKE '%{$_POST["str"]}%'  AND BLOOD='{$_POST["BLOOD"]}' AND STATUS=1)";
-				$result=$con->query($sql);
+				$stype=in_array($_POST["STYPE"] ?? "",array("PINCODE","AREA","CITY","STATE"),true) ? $_POST["STYPE"] : "AREA";
+				$like="%".$_POST["str"]."%";
+				$blood=(string)($_POST["BLOOD"] ?? "");
+				$stmt=$con->prepare("SELECT * FROM blood_donor WHERE ($stype LIKE ? AND BLOOD=? AND STATUS=1)");
+				$stmt->bind_param("ss",$like,$blood);
+				$stmt->execute();
+				$result=$stmt->get_result();
 				if($result->num_rows>0)
 				{
 						$i=0;
